@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Likastorys</title>
+<meta name="claude:search" content="Likastorys é um app web de figurinhas para Stories do Instagram. A pessoa escolhe figurinhas prontas por nicho, personaliza textos, cores e efeitos num editor, monta o story sobre uma foto e salva a imagem. Tem também uma agenda de posts com ideia de story do dia. Visual rosa vivo e amarelo, com cara de app de celular e navegação por abas embaixo.">
+<meta name="description" content="Figurinhas prontas e editor de stickers para deixar seus Stories mais profissionais.">
+<meta name="theme-color" content="#ff2d6f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600;800&family=Caveat:wght@700&family=DM+Serif+Display&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<claude-header class="top">
+  <a class="logo" href="#figurinhas" aria-label="Likastorys, início">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="11" fill="#ff2d6f"/><path d="M13 11v18h14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="12" r="4" fill="#ffd23f"/></svg>
+    <span>likastorys</span>
+  </a>
+</claude-header>
+
+<main>
+  <!-- FIGURINHAS -->
+  <section id="v-figurinhas" class="view">
+    <div class="hero band">
+      <div class="hero-txt">
+        <h1>Figurinhas prontas pro seu story</h1>
+        <p>Escolha, personalize e cole no Instagram. Sem lotar a galeria do celular.</p>
+        <div class="hero-cta">
+          <button class="btn ink" data-go="criar">Criar a minha</button>
+          <button class="btn ghost" data-go="story">Montar um story</button>
+        </div>
+      </div>
+      <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+    </div>
+    <div class="band tools">
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="Buscar figurinha (ex.: vendido, promo, delivery)" aria-label="Buscar figurinha">
+      </div>
+      <div class="chips scroll" id="niches" role="tablist" aria-label="Nichos"></div>
+    </div>
+    <div class="band">
+      <p class="count" id="count"></p>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>Nada por aqui ainda. Toque na estrela de uma figurinha para guardar, ou crie a sua no editor.</p>
+    </div>
+  </section>
+
+  <!-- CRIAR -->
+  <section id="v-criar" class="view" hidden>
+    <div class="band head">
+      <h2>Editor de figurinhas</h2>
+      <p>Mude o texto, as cores e os efeitos. Salve em Minhas figurinhas para usar quando quiser.</p>
+    </div>
+    <div class="band split">
+      <div class="preview-wrap">
+        <div class="preview checker" id="e-prev"></div>
+        <div class="row">
+          <button class="btn" id="e-undo">Desfazer</button>
+          <button class="btn" id="e-new">Começar do zero</button>
+        </div>
+        <div class="row">
+          <button class="btn pink" id="e-save">Salvar em Minhas figurinhas</button>
+          <button class="btn ink" id="e-use">Usar no story</button>
+        </div>
+        <button class="btn wide" id="e-tostory">Colocar na montagem</button>
+      </div>
+      <div class="controls">
+        <fieldset><legend>Modelo</legend><div class="chips wrap" id="e-st"></div></fieldset>
+        <fieldset><legend>Textos</legend>
+          <label for="e-t1">Texto principal</label>
+          <input id="e-t1" maxlength="28" autocomplete="off">
+          <label for="e-t2">Texto de apoio (opcional)</label>
+          <input id="e-t2" maxlength="32" autocomplete="off">
+        </fieldset>
+        <fieldset><legend>Fonte</legend><div class="chips wrap" id="e-font"></div></fieldset>
+        <fieldset><legend>Ícone</legend><div class="chips wrap icons" id="e-ico"></div></fieldset>
+        <fieldset><legend>Cores</legend>
+          <div class="pals" id="e-pal"></div>
+          <div class="colors">
+            <label>Fundo <input type="color" id="e-bg"></label>
+            <label>Texto <input type="color" id="e-fg"></label>
+            <label>Destaque <input type="color" id="e-ac"></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Efeitos</legend>
+          <label class="tog"><input type="checkbox" id="e-out"> Contorno branco</label>
+          <label class="tog"><input type="checkbox" id="e-sh"> Sombra</label>
+          <label class="tog"><input type="checkbox" id="e-gl"> Ponto de luz</label>
+          <label for="e-rot">Inclinação <output id="e-rotv">0°</output></label>
+          <input type="range" id="e-rot" min="-20" max="20" step="1">
+        </fieldset>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section id="v-story" class="view" hidden>
+    <div class="band head">
+      <h2>Montagem do story</h2>
+      <p>Coloque uma foto de fundo, arraste as figurinhas e salve a imagem pronta no tamanho do Instagram.</p>
+    </div>
+    <div class="band split">
+      <div class="story-wrap">
+        <canvas id="sc" width="1080" height="1920" aria-label="Prévia do story"></canvas>
+      </div>
+      <div class="controls">
+        <fieldset><legend>Fundo</legend>
+          <div class="pals" id="s-bgs"></div>
+          <label class="btn file" for="s-file">Escolher foto da galeria</label>
+          <input type="file" id="s-file" accept="image/*" hidden>
+        </fieldset>
+        <fieldset><legend>Figurinhas</legend>
+          <div class="row">
+            <button class="btn pink" id="s-add">Adicionar figurinha</button>
+            <button class="btn" id="s-clear">Limpar tudo</button>
+          </div>
+          <div id="s-sel" class="sel" hidden>
+            <p class="hint">Arraste na tela para mover. Ajuste aqui:</p>
+            <label for="s-size">Tamanho</label>
+            <input type="range" id="s-size" min="0.4" max="3" step="0.05">
+            <label for="s-rot">Giro</label>
+            <input type="range" id="s-rot" min="-45" max="45" step="1">
+            <div class="row">
+              <button class="btn" id="s-front">Trazer pra frente</button>
+              <button class="btn danger" id="s-del">Remover</button>
+            </div>
+          </div>
+          <p class="hint" id="s-none">Toque numa figurinha da tela para ajustar.</p>
+        </fieldset>
+        <fieldset><legend>Pronto?</legend>
+          <button class="btn ink wide" id="s-export">Salvar story</button>
+        </fieldset>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENDA -->
+  <section id="v-agenda" class="view" hidden>
+    <div class="band head">
+      <h2>Agenda de stories</h2>
+      <p>Anote o que vai postar e quando. Fica guardado neste aparelho.</p>
+    </div>
+    <div class="band split">
+      <div>
+        <div class="idea" id="a-ideabox">
+          <p class="idea-lab">Story do dia</p>
+          <p class="idea-txt" id="a-idea"></p>
+          <div class="row">
+            <button class="btn ink" id="a-use">Agendar esta ideia</button>
+            <button class="btn ghost" id="a-next">Outra ideia</button>
+          </div>
+        </div>
+        <form id="a-form" class="card">
+          <label for="a-title">O que vou postar</label>
+          <input id="a-title" maxlength="80" placeholder="Ex.: Tour pelo apartamento da Rua das Flores" required>
+          <div class="two">
+            <div><label for="a-date">Dia</label><input type="date" id="a-date" required></div>
+            <div><label for="a-time">Hora</label><input type="time" id="a-time"></div>
+          </div>
+          <button class="btn pink wide" type="submit">Adicionar na agenda</button>
+        </form>
+      </div>
+      <div>
+        <h3>Próximos</h3>
+        <ul class="alist" id="a-list"></ul>
+        <h3 id="a-donehead" hidden>Feitos</h3>
+        <ul class="alist done" id="a-done"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANO -->
+  <section id="v-plano" class="view" hidden>
+    <div class="band head">
+      <h2>Seu Likastorys</h2>
+      <p>Escolha o seu nicho para ver primeiro as figurinhas e ideias que combinam com você.</p>
+    </div>
+    <div class="band">
+      <div class="chips wrap" id="p-niche"></div>
+    </div>
+    <div class="band plans">
+      <div class="plan">
+        <h3>Grátis</h3>
+        <p class="price">R$ 0</p>
+        <ul><li>Figurinhas básicas de cada nicho</li><li>Editor de figurinhas</li><li>Montagem de story</li></ul>
+      </div>
+      <div class="plan pro">
+        <h3>Pro</h3>
+        <p class="price">Preço a definir</p>
+        <ul><li>Todas as figurinhas, com novidades toda semana</li><li>Agenda de stories com ideias diárias</li><li>Efeitos de sombra e ponto de luz</li><li>Suporte e sugestões de figurinhas</li></ul>
+        <button class="btn ink wide" id="p-buy">Assinar o Pro</button>
+      </div>
+    </div>
+    <div class="band small">
+      <p>Versão de teste: tudo está liberado, nada é cobrado e o que você cria fica guardado só neste aparelho.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Seções">
+  <button data-go="figurinhas"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .5-5.5 4.5 2 7L12 17l-6.5 4 2-7L2 9.5 9 9z"/></svg><span>Figurinhas</span></button>
+  <button data-go="criar"><svg viewBox="0 0 24 24"><path d="M4 17l10-10 3 3-10 10H4zM15.5 5.5l2-2 3 3-2 2z"/></svg><span>Criar</span></button>
+  <button data-go="story"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 2h10a3 3 0 013 3v14a3 3 0 01-3 3H7a3 3 0 01-3-3V5a3 3 0 013-3zm0 3v14h10V5z"/></svg><span>Story</span></button>
+  <button data-go="agenda"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 2h2v2h6V2h2v2h2a2 2 0 012 2v13a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2h2zM5 9v10h14V9z"/></svg><span>Agenda</span></button>
+  <button data-go="plano"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm-9 10a9 9 0 0118 0z"/></svg><span>Plano</span></button>
+</nav>
+
+<div class="modal" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+    <button class="x" data-close aria-label="Fechar">×</button>
+    <h3 id="sh-title">Usar figurinha</h3>
+    <div class="checker big"><img id="sh-img" alt="Figurinha"></div>
+    <p class="hint" id="sh-hint">No celular, você também pode tocar e segurar a imagem para copiar ou salvar.</p>
+    <div class="row">
+      <button class="btn pink" id="sh-share">Enviar pro Instagram</button>
+      <button class="btn" id="sh-copy">Copiar</button>
+      <button class="btn" id="sh-save">Salvar imagem</button>
+    </div>
+    <div class="row" id="sh-more">
+      <button class="btn" id="sh-edit">Editar</button>
+      <button class="btn" id="sh-story">Pôr no story</button>
+      <button class="btn" id="sh-fav">Favoritar</button>
+      <button class="btn danger" id="sh-del" hidden>Apagar</button>
+    </div>
+    <p class="status" id="sh-status" role="status"></p>
+  </div>
+</div>
+
+<div class="modal" id="picker" hidden>
+  <div class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="pk-title">
+    <button class="x" data-close aria-label="Fechar">×</button>
+    <h3 id="pk-title">Escolha uma figurinha</h3>
+    <div class="grid mini" id="pk-grid"></div>
+  </div>
+</div>
+
+<div class="modal" id="dlg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <button class="x" data-close aria-label="Fechar">×</button>
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-txt"></p>
+    <button class="btn ink wide" data-close>Entendi</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "Likastorys",
+  "short_name": "Likastorys",
+  "description": "Figurinhas prontas e editor de stickers para Stories.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ff2d6f",
+  "theme_color": "#ff2d6f",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
